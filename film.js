@@ -64,8 +64,13 @@
           const i = next++;
           if (set[i] && set[i].complete && set[i].naturalWidth) { left--; continue; }
           const im = new Image(); im.decoding = "async"; active++;
-          im.onload = im.onerror = () => { active--; left--; set[i] = im; onEach && onEach(N - left); dirty = true; if (left <= 0) res(); else pump(); };
-          im.src = `film/k${k}/${kd}/${pad(i)}.webp`;
+          const url = `film/k${k}/${kd}/${pad(i)}.webp`;
+          let tries = 0;
+          const done = () => { active--; left--; set[i] = im; onEach && onEach(N - left); dirty = true; if (left <= 0) res(); else pump(); };
+          im.onload = done;
+          // a CDN hiccup (503) gets two more tries before the frame is skipped; the engine then shows the nearest frame
+          im.onerror = () => { if (++tries <= 2) setTimeout(() => { im.src = url + "?r=" + tries; }, 500 * tries); else done(); };
+          im.src = url;
         }
         if (left <= 0) res();
       };
@@ -75,12 +80,12 @@
   function stillUrl(h) {
     if (portrait) return `img/p${h}-m.webp`;
     const s = Math.max(W / 1920, Ht / 1080) * (window.devicePixelRatio || 1);
-    return `img/p${h}-${s > 1.02 ? 3840 : 1920}.webp`;
+    return `img/p${h}-${s > 0.75 ? 3840 : 1920}.webp`;   // 4K master whenever the screen shows more than ~1440 px of it
   }
   function loadStill(url) {
     if (stills[url]) return stills[url].p;
     const im = new Image(); im.decoding = "async";
-    im.p = new Promise((res) => { im.onload = () => { dirty = true; res(im); }; im.onerror = () => res(null); });
+    im.p = new Promise((res) => { im.onload = () => { dirty = true; res(im); }; im.onerror = () => { setTimeout(() => { if (stills[url] === im) delete stills[url]; }, 800); res(null); }; });
     im.src = url; stills[url] = im;
     return im.p;
   }
