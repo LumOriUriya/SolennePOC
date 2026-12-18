@@ -317,7 +317,9 @@
     if (H.dataset.motion === "off") return;
     if (!inited) {
       inited = true;
-      buildDots(); resize(); preload();
+      buildDots(); resize();
+      // frames start after the page's load event, so they never hold back first paint, the poster or onload
+      if (document.readyState === "complete") preload(); else window.addEventListener("load", () => preload(), { once: true });
       window.addEventListener("resize", onResize);
     }
     if (!running) { running = true; dirty = true; requestAnimationFrame(frame); }
