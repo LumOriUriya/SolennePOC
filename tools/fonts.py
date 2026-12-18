@@ -4,8 +4,8 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 FAM = [
   ("Bodoni Moda", "Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400", "BodoniModa"),
   ("Playfair Display", "Playfair+Display:ital,wght@0,400;1,400", "PlayfairDisplay"),
-  ("Frank Ruhl Libre", "Frank+Ruhl+Libre:wght@300", "FrankRuhlLibre"),
-  ("Noto Naskh Arabic", "Noto+Naskh+Arabic:wght@400", "NotoNaskhArabic"),
+  ("Frank Ruhl Libre", "Frank+Ruhl+Libre:wght@300;500", "FrankRuhlLibre"),
+  ("Noto Naskh Arabic", "Noto+Naskh+Arabic:wght@400;500", "NotoNaskhArabic"),
   ("Jost", "Jost:wght@400;500", "Jost"),
   ("Heebo", "Heebo:wght@400;500", "Heebo"),
   ("Noto Sans Arabic", "Noto+Sans+Arabic:wght@400;500", "NotoSansArabic"),

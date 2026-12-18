@@ -119,6 +119,10 @@ html[dir="rtl"] .stext { text-align: right; }
 html[lang="he"] .sh { font-weight: 300; line-height: 1.08; }
 html[lang="ar"] .sh { line-height: 1.3; }
 .sh em { font-style: italic; }
+/* he/ar have no true italic: the stage word is the same face at 500 in gold, never a synthetic slant */
+html[lang="he"] .sh em, html[lang="ar"] .sh em { font-style: normal; font-weight: 500; color: #C9A46A; font-synthesis: none; }
+/* Frank Ruhl's full stop carries a wide side bearing in RTL; pull it tight to the word */
+html[lang="he"] .sh .pd { margin-inline-start: -.16em; }
 .sh bdi { white-space: nowrap; }
 .stext[data-h="6"] .sh { font-size: clamp(44px, min(6vw, 8.2vh), 104px); }
 .sc { margin-top: 18px; font-size: 15px; line-height: 1.5; letter-spacing: .02em; color: var(--muted); max-width: 34ch; }
