@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-motion="on">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#120A0E" />
+  <title>SOLENNE | Solenne Nº1</title>
+  <meta name="description" content="Solenne Nº1: an empty crystal bottle, bergamot, rose, vanilla and sandalwood. A fictional perfume house, a Lumou demo site." />
+  <meta property="og:title" content="SOLENNE | Solenne Nº1" />
+  <meta property="og:image" content="https://lumoriuriya.github.io/SolennePOC/img/og.jpg" />
+  <script>
+    // language + direction + motion before first paint
+    (function () {
+      var L = ["he", "en", "ru", "ar"], q = new URLSearchParams(location.search).get("lang"), s = null, l = null;
+      try { s = localStorage.getItem("siteLang"); } catch (e) {}
+      if (L.indexOf(q) > -1) { l = q; try { localStorage.setItem("siteLang", q); } catch (e) {} }
+      else if (L.indexOf(s) > -1) l = s;
+      else { (navigator.languages || [navigator.language || ""]).some(function (x) { x = String(x).slice(0, 2).toLowerCase(); if (x === "iw") x = "he"; if (L.indexOf(x) > -1) { l = x; return true; } }); }
+      l = l || "en";
+      var h = document.documentElement; h.lang = l; h.dir = (l === "he" || l === "ar") ? "rtl" : "ltr";
+      var m = null; try { m = localStorage.getItem("siteMotion"); } catch (e) {}
+      if (m !== "on" && m !== "off") m = matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on";
+      h.dataset.motion = m;
+      var F = { en: ["BodoniModa-400-latin", "BodoniModa-400i-latin"], ru: ["PlayfairDisplay-400-cyrillic", "PlayfairDisplay-400i-cyrillic"], he: ["FrankRuhlLibre-300-hebrew"], ar: ["NotoNaskhArabic-400-arabic"] }[l];
+      F.forEach(function (f) { var k = document.createElement("link"); k.rel = "preload"; k.as = "font"; k.type = "font/woff2"; k.crossOrigin = "anonymous"; k.href = "fonts/" + f + ".woff2"; document.head.appendChild(k); });
+    })();
+  </script>
+  <link rel="preload" as="image" href="img/p1-1920.webp" imagesrcset="img/p1-1920.webp 1920w, img/p1-3840.webp 3840w" imagesizes="100vw" media="(orientation: landscape)" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/p1-m.webp" media="(orientation: portrait)" fetchpriority="high" />
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261218a" />
+  <link rel="stylesheet" href="styles.css?v=20261218a" />
+</head>
+<body data-page="home">
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
+
+  <header class="hdr" id="hdr">
+    <a class="wordmark" href="#top" lang="en" dir="ltr" aria-label="SOLENNE">SOLENNE</a>
+    <nav class="nav" id="nav" data-ta="aria-label:navLabel" aria-label="Main">
+      <ul>
+        <li><a href="#notes" data-t="nav_notes">The notes</a></li>
+        <li><a href="#bottles" data-t="nav_bottles">The bottles</a></li>
+        <li><a href="#house" data-t="nav_house">The house</a></li>
+        <li class="nav-res"><a class="btn-line" href="#reserve" data-t="reserveNav">Reserve</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <label class="lang"><span class="sr" data-t="langLabel">Language</span>
+        <select id="langSel" class="lang-sel">
+          <option value="he" lang="he">עברית</option><option value="en" lang="en">English</option>
+          <option value="ru" lang="ru">Русский</option><option value="ar" lang="ar">العربية</option>
+        </select>
+      </label>
+      <a class="acct" href="admin.html" data-ta="aria-label:signin;title:signin" aria-label="Sign in">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4.8 20c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        <span class="acct-t" data-t="signin">Sign in</span>
+      </a>
+      <a class="btn-line hdr-res" href="#reserve" data-t="reserveNav">Reserve</a>
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" data-ta="aria-label:menu" aria-label="Menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- THE FILM -->
+    <section class="film" id="top" aria-labelledby="filmH">
+      <h1 class="sr" id="filmH" data-t="h1">Solenne Nº1, note by note</h1>
+      <div class="pin">
+      <div class="stage" id="stage" aria-hidden="true">
+        <picture class="poster" id="poster">
+          <source media="(orientation: portrait)" srcset="img/p1-m.webp" />
+          <img src="img/p1-1920.webp" srcset="img/p1-1920.webp 1920w, img/p1-3840.webp 3840w" sizes="100vw" alt="" fetchpriority="high" decoding="async" />
+        </picture>
+        <canvas id="cv"></canvas>
+        <canvas id="still"></canvas>
+        <div class="veil" id="veil"></div>
+        <div class="mark" id="mark" lang="en" dir="ltr">SOLENNE</div>
+        <div class="scrim" id="scrim"></div>
+        <div class="labels" id="labels">
+          <div class="nlabel" data-h="2"><span class="nl-t"><small data-t="nk2">Top note</small><b data-t="nv2">Bergamot</b></span><i class="nl-line"></i></div>
+          <div class="nlabel" data-h="3"><span class="nl-t"><small data-t="nk3">Heart</small><b data-t="nv3">Rose</b></span><i class="nl-line"></i></div>
+          <div class="nlabel" data-h="4"><span class="nl-t"><small data-t="nk4">Base</small><b data-t="nv4">Vanilla, sandalwood</b></span><i class="nl-line"></i></div>
+        </div>
+        <div class="stexts" id="stexts">
+          <div class="stext" data-h="1"><p class="sh" data-th="s1"></p><p class="sc" data-t="c1"></p></div>
+          <div class="stext" data-h="2"><p class="sh" data-th="s2"></p><p class="sc" data-t="c2"></p></div>
+          <div class="stext" data-h="3"><p class="sh" data-th="s3"></p><p class="sc" data-t="c3"></p></div>
+          <div class="stext" data-h="4"><p class="sh" data-th="s4"></p><p class="sc" data-t="c4"></p></div>
+          <div class="stext" data-h="5"><p class="sh" data-th="s5"></p><p class="sc" data-t="c5"></p></div>
+          <div class="stext" data-h="6"><p class="sh" data-th="s6"></p><p class="sc" data-t="c6"></p></div>
+        </div>
+        <div class="loader" id="loader"><span class="ld-n" id="ldN" lang="en" dir="ltr">0</span><span class="ld-bar"><i id="ldBar"></i></span></div>
+      </div>
+      <nav class="dots" id="dots" data-ta="aria-label:stagesLabel" aria-label="Film stages">
+        <ol></ol>
+      </nav>
+      </div>
+      <!-- the same six stages as text: read by screen readers, and shown as a still sequence when motion is off -->
+      <ol class="seq" id="seq">
+        <li data-h="1"><img data-src="1" alt="" width="1920" height="1080" /><div><p class="sh" data-th="s1"></p><p class="sc" data-t="c1"></p></div></li>
+        <li data-h="2"><img data-src="2" alt="" width="1920" height="1080" /><div><p class="sh" data-th="s2"></p><p class="sc" data-t="c2"></p></div></li>
+        <li data-h="3"><img data-src="3" alt="" width="1920" height="1080" /><div><p class="sh" data-th="s3"></p><p class="sc" data-t="c3"></p></div></li>
+        <li data-h="4"><img data-src="4" alt="" width="1920" height="1080" /><div><p class="sh" data-th="s4"></p><p class="sc" data-t="c4"></p></div></li>
+        <li data-h="5"><img data-src="5" alt="" width="1920" height="1080" /><div><p class="sh" data-th="s5"></p><p class="sc" data-t="c5"></p></div></li>
+        <li data-h="6"><img data-src="6" alt="" width="1920" height="1080" /><div><p class="sh" data-th="s6"></p><p class="sc" data-t="c6"></p></div></li>
+      </ol>
+    </section>
+
+    <!-- THE NOTES -->
+    <section class="notes" id="notes" aria-labelledby="notesH">
+      <img class="notes-img" src="img/p9-1920.webp" srcset="img/p9-1920.webp 1920w, img/p9-3840.webp 3840w" sizes="100vw" width="3840" height="2160" loading="lazy" decoding="async" data-ta="alt:p9_alt" alt="" />
+      <div class="notes-in">
+        <h2 id="notesH" data-t="notes_h">The notes</h2>
+        <p class="lead" data-t="notes_p"></p>
+        <ul class="cols">
+          <li><h3 data-t="n1_h"></h3><p data-t="n1_p"></p></li>
+          <li><h3 data-t="n2_h"></h3><p data-t="n2_p"></p></li>
+          <li><h3 data-t="n3_h"></h3><p data-t="n3_p"></p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- THE BOTTLES -->
+    <section class="bottles" id="bottles" aria-labelledby="bottlesH">
+      <div class="b-media">
+        <img src="img/p8-1920.webp" srcset="img/p8-1920.webp 1920w, img/p8-3840.webp 3840w" sizes="(min-width: 980px) 60vw, 100vw" width="3840" height="2160" loading="lazy" decoding="async" data-ta="alt:p8_alt" alt="" />
+        <i class="b-mark" id="bMark" aria-hidden="true"></i>
+      </div>
+      <div class="b-copy">
+        <h2 id="bottlesH" data-t="bottles_h">The bottles</h2>
+        <p data-t="bottles_p"></p>
+        <fieldset class="sizes" id="sizes">
+          <legend data-t="size_label">Size</legend>
+          <div class="pills" id="pills"></div>
+        </fieldset>
+        <p class="price-row"><span data-t="price_label">Price</span> <bdi class="price" id="price" aria-live="polite"></bdi></p>
+        <p class="avail" id="avail" hidden></p>
+        <a class="btn-solid" id="reserveSize" href="#reserve" data-t="reserve_size">Reserve this size</a>
+        <p class="vat" data-t="vat"></p>
+      </div>
+    </section>
+
+    <!-- THE HOUSE -->
+    <section class="house" id="house" aria-labelledby="houseH">
+      <h2 id="houseH" data-t="house_h">The house</h2>
+      <p class="house-p" data-t="house_p"></p>
+      <hr class="rule" />
+      <p class="sig" data-t="house_sig"></p>
+    </section>
+
+    <!-- RESERVE -->
+    <section class="reserve" id="reserve" aria-labelledby="resH">
+      <div class="r-head">
+        <h2 id="resH" data-t="form_h">Reserve a bottle</h2>
+        <p data-t="form_p"></p>
+      </div>
+      <form class="r-form" id="rForm" novalidate>
+        <label class="fld"><span data-t="f_name">Name</span><input name="name" id="fName" autocomplete="name" required maxlength="120" /></label>
+        <label class="fld"><span data-t="f_email">Email</span><input name="email" id="fEmail" type="email" autocomplete="email" required maxlength="200" dir="ltr" /></label>
+        <label class="fld"><span data-t="f_size">Size</span><select name="size" id="fSize" required></select></label>
+        <label class="fld"><span data-t="f_msg">Message (optional)</span><textarea name="message" id="fMsg" rows="4" maxlength="2000"></textarea></label>
+        <div class="chk"><input type="checkbox" id="fConsent" name="consent" required /><label for="fConsent" data-th="f_consent"></label></div>
+        <button class="btn-solid" type="submit" id="fSend" data-t="f_send">Send the reservation</button>
+        <p class="f-msg" id="fMsgOut" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="ftr">
+    <p class="wordmark f-mark" lang="en" dir="ltr">SOLENNE</p>
+    <p class="f-demo" data-t="foot_demo"></p>
+    <ul class="f-links">
+      <li><a href="accessibility.html" data-t="foot_a11y">Accessibility statement</a></li>
+      <li><a href="privacy.html" data-t="foot_privacy">Privacy</a></li>
+      <li><a href="admin.html" data-t="foot_admin">Admin sign-in</a></li>
+    </ul>
+    <div class="f-tools">
+      <label class="lang"><span class="sr" data-t="langLabel">Language</span>
+        <select id="langSel2" class="lang-sel">
+          <option value="he" lang="he">עברית</option><option value="en" lang="en">English</option>
+          <option value="ru" lang="ru">Русский</option><option value="ar" lang="ar">العربية</option>
+        </select>
+      </label>
+      <button class="btn-line motion" id="motionBtn" type="button" aria-pressed="true"></button>
+    </div>
+  </footer>
+
+  <script src="data.js?v=20261218a"></script>
+  <script src="i18n.js?v=20261218a"></script>
+  <script src="film.js?v=20261218a"></script>
+  <script src="app.js?v=20261218a"></script>
+</body>
+</html>
