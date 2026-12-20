@@ -53,8 +53,9 @@
     }
     loopKind = kd;
   }
+  let holdT0 = 0;
   function setLoop(h) {
-    loopHold = h;
+    loopHold = h; holdT0 = performance.now();
     for (let j = 1; j <= 6; j++) {
       const v = loops[j];
       if (j === h && running) { if (!v.getAttribute("src")) { v.preload = "auto"; v.src = loopUrl(j); } const pr = v.play(); if (pr) pr.catch(() => {}); }
@@ -299,7 +300,12 @@
     if (st.hold !== loopHold) setLoop(st.hold);
     if (st.hold) {
       const v = loops[st.hold];
-      if (ready(v) && !v.paused && v.currentTime > 0.05) { paint(lx, v, loopUrl(st.hold), lv.width, lv.height, st.cam); lv.classList.add("on"); }
+      if (ready(v) && !v.paused && v.currentTime > 0.05) {
+        // plus a slow breathing push (0 → 2.5% → 0 over 10 s, starting at 0 so the fade from the still never jumps)
+        const bz = 1 + 0.025 * (1 - Math.cos(((performance.now() - holdT0) / 10000) * 2 * Math.PI)) / 2;
+        const cam = portrait ? [st.cam[0], st.cam[1] / bz] : [st.cam[0] * bz, st.cam[1]];
+        paint(lx, v, loopUrl(st.hold), lv.width, lv.height, cam); lv.classList.add("on");
+      }
     }
     veil.style.opacity = st.veil.toFixed(3);
     mark.style.opacity = (st.mark * 0.6).toFixed(3);   // soft-light layer: reads, never competes
