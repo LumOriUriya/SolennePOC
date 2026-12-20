@@ -43,6 +43,7 @@
     vbox.appendChild(v); loops[h] = v;
   }
   let loopKind = "", loopHold = 0;
+  const hero = { amt: 0, v: null, portrait: false };
   const loopUrl = (h) => `film/loop/${kind()}/L${h}.mp4?v=3`;
   function loopSrc(all) {
     const kd = kind();
@@ -300,6 +301,12 @@
     }
     // the living loop of this hold, drawn every frame through the same camera
     if (st.hold !== loopHold) setLoop(st.hold);
+    // the gold dust (dust.js) needs the hero bottle's screen mapping and how much of hold 1 is showing
+    { const c1 = segs[1], p = sp < 0 ? 0 : sp;
+      hero.amt = p <= c1.start ? 1 : 1 - smooth(clamp((p - c1.start) / (c1.len * 0.22), 0, 1));
+      const bz = st.hold === 1 ? 1 + 0.04 * (1 - Math.cos(((performance.now() - holdT0) / 8000) * 2 * Math.PI)) / 2 : 1;
+      const cam = portrait ? [st.cam[0], st.cam[1] / bz] : [st.cam[0] * bz, st.cam[1]];
+      hero.v = view(W, Ht, cam); hero.portrait = portrait; }
     if (st.hold) {
       const v = loops[st.hold];
       if (ready(v) && !v.paused && v.currentTime > 0.05) {
@@ -391,5 +398,5 @@
   }
   function stop() { running = false; loopHold = 0; for (let h = 1; h <= 6; h++) loops[h].pause(); lv.classList.remove("on"); }
 
-  window.SolenneFilm = { start, stop, goHold, loop: (h) => { const v = loops[h]; return { on: lv.classList.contains("on") && loopHold === h, t: v.currentTime, paused: v.paused, rs: v.readyState }; }, get segs() { return segs; }, get total() { return total; }, stateAt };
+  window.SolenneFilm = { start, stop, goHold, loop: (h) => { const v = loops[h]; return { on: lv.classList.contains("on") && loopHold === h, t: v.currentTime, paused: v.paused, rs: v.readyState }; }, get segs() { return segs; }, get hero() { return running ? hero : null; }, get total() { return total; }, stateAt };
 })();

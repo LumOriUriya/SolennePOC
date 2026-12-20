@@ -31,6 +31,7 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="fonts/fonts.css?v=20261220b" />
   <link rel="stylesheet" href="styles.css?v=20261220L" />
+  <link rel="stylesheet" href="wall.css?v=1" />
 </head>
 <body data-page="home">
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -40,6 +41,7 @@
     <nav class="nav" id="nav" data-ta="aria-label:navLabel" aria-label="Main">
       <ul>
         <li><a href="#notes" data-t="nav_notes">The notes</a></li>
+        <li><a href="#wall" data-t="nav_wall">The wall</a></li>
         <li><a href="#bottles" data-t="nav_bottles">The bottles</a></li>
         <li><a href="#house" data-t="nav_house">The house</a></li>
         <li class="nav-res"><a class="btn-line" href="#reserve" data-t="reserveNav">Reserve</a></li>
@@ -120,6 +122,70 @@
       </div>
     </section>
 
+    <!-- THE WALL: five lit niches; choosing one moves the camera into it (wall.js) -->
+    <section class="wall" id="wall" aria-labelledby="wallH">
+      <canvas class="grain" id="grain" aria-hidden="true"></canvas>
+      <div class="w-head">
+        <p class="w-kick" data-t="wall_k">Five niches, one perfume</p>
+        <h2 id="wallH" data-t="wall_h">The wall of niches</h2>
+        <p class="w-hint" data-t="wall_hint">Choose a niche to step closer.</p>
+      </div>
+      <div class="w-box" id="wBox">
+        <div class="w-rig" id="wRig">
+          <div class="w-shelf" aria-hidden="true"></div>
+          <ul class="w-row" id="wRow">
+          <li class="niche" data-i="1">
+            <button class="n-btn" type="button" aria-controls="wDetail" aria-expanded="false">
+              <span class="n-in"><img src="img/niche1-520.webp" srcset="img/niche1-520.webp 520w, img/niche1-1040.webp 1040w" sizes="(max-width: 700px) 90vw, 40vw" width="1040" height="1732" loading="lazy" decoding="async" alt="" /></span>
+              <span class="n-name" data-th="w1_n"></span>
+            </button>
+            <img class="n-refl" src="img/niche1-520.webp" width="520" height="866" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+          </li>
+          <li class="niche" data-i="2">
+            <button class="n-btn" type="button" aria-controls="wDetail" aria-expanded="false">
+              <span class="n-in"><img src="img/niche2-520.webp" srcset="img/niche2-520.webp 520w, img/niche2-1040.webp 1040w" sizes="(max-width: 700px) 90vw, 40vw" width="1040" height="1732" loading="lazy" decoding="async" alt="" /></span>
+              <span class="n-name" data-th="w2_n"></span>
+            </button>
+            <img class="n-refl" src="img/niche2-520.webp" width="520" height="866" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+          </li>
+          <li class="niche" data-i="3">
+            <button class="n-btn" type="button" aria-controls="wDetail" aria-expanded="false">
+              <span class="n-in"><img src="img/niche3-520.webp" srcset="img/niche3-520.webp 520w, img/niche3-1040.webp 1040w" sizes="(max-width: 700px) 90vw, 40vw" width="1040" height="1732" loading="lazy" decoding="async" alt="" /></span>
+              <span class="n-name" data-th="w3_n"></span>
+            </button>
+            <img class="n-refl" src="img/niche3-520.webp" width="520" height="866" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+          </li>
+          <li class="niche" data-i="4">
+            <button class="n-btn" type="button" aria-controls="wDetail" aria-expanded="false">
+              <span class="n-in"><img src="img/niche4-520.webp" srcset="img/niche4-520.webp 520w, img/niche4-1040.webp 1040w" sizes="(max-width: 700px) 90vw, 40vw" width="1040" height="1732" loading="lazy" decoding="async" alt="" /></span>
+              <span class="n-name" data-th="w4_n"></span>
+            </button>
+            <img class="n-refl" src="img/niche4-520.webp" width="520" height="866" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+          </li>
+          <li class="niche" data-i="5">
+            <button class="n-btn" type="button" aria-controls="wDetail" aria-expanded="false">
+              <span class="n-in"><img src="img/niche5-520.webp" srcset="img/niche5-520.webp 520w, img/niche5-1040.webp 1040w" sizes="(max-width: 700px) 90vw, 40vw" width="1040" height="1732" loading="lazy" decoding="async" alt="" /></span>
+              <span class="n-name" data-th="w5_n"></span>
+            </button>
+            <img class="n-refl" src="img/niche5-520.webp" width="520" height="866" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+          </li>
+          </ul>
+        </div>
+        <div class="w-detail" id="wDetail" role="region" data-ta="aria-label:wall_label" aria-label="Niche details" inert>
+          <p class="wd-of" id="wdOf"></p>
+          <h3 class="wd-name" id="wdName" tabindex="-1"></h3>
+          <p class="wd-line" id="wdLine"></p>
+          <dl class="wd-rows" id="wdRows"></dl>
+          <a class="btn-line wd-cta" href="#reserve"><span data-th="wall_cta"></span></a>
+          <div class="wd-nav">
+            <button class="wd-back" id="wdBack" type="button"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span data-t="wall_back">Back to the wall</span></button>
+            <button class="wd-arrow" id="wdPrev" type="button" data-ta="aria-label:wall_prev;title:wall_prev" aria-label="Previous niche"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <button class="wd-arrow" id="wdNext" type="button" data-ta="aria-label:wall_next;title:wall_next" aria-label="Next niche"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- THE BOTTLES -->
     <section class="bottles" id="bottles" aria-labelledby="bottlesH">
       <div class="b-media">
@@ -187,7 +253,9 @@
 
   <script src="data.js?v=20261220b"></script>
   <script src="i18n.js?v=20261220b"></script>
-  <script src="film.js?v=20261220R"></script>
+  <script src="film.js?v=20261220S"></script>
+  <script src="dust.js?v=1"></script>
+  <script src="wall.js?v=1"></script>
   <script src="app.js?v=20261220b"></script>
 </body>
 </html>
