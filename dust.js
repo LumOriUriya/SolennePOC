@@ -64,7 +64,8 @@
   function draw(now) {
     raf = 0;
     const hero = window.SolenneFilm.hero;
-    const on = vis && hero && hero.v && hero.amt > 0.01 && H.dataset.motion === "on" && !document.hidden && parts.length;
+    const painted = lv.classList.contains("on") || document.getElementById("still").classList.contains("on") || document.getElementById("poster").classList.contains("gone");
+    const on = vis && painted && hero && hero.v && hero.amt > 0.01 && H.dataset.motion === "on" && !document.hidden && parts.length;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
     if (!on) { cv.style.opacity = "0"; if (vis) raf = requestAnimationFrame(draw); return; }
     cv.style.opacity = String(hero.amt);
