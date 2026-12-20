@@ -28,7 +28,7 @@
   const frames = {};   // kind -> k -> Image[]
   const stills = {};   // url -> Image
   // ---------- living loops: the scene keeps moving at every hold, also while the visitor rests ----------
-  // L1 is a AI video loop of the p1 still (it starts and ends on p1); L2-L6 are eased ping-pongs of the clip frames that touch the hold.
+  // L1-L6 are AI video loops of each hold's 4K still (each starts and ends on its still: petals, peel, sparks and shards drift).
   // Each plays muted in a hidden <video> and is drawn through the hold's own camera onto #loopcv, which fades in over the 4K still.
   const lv = document.createElement("canvas"); lv.id = "loopcv"; lv.setAttribute("aria-hidden", "true"); sv.after(lv);
   const lx = lv.getContext("2d", { alpha: false });
@@ -43,7 +43,7 @@
     vbox.appendChild(v); loops[h] = v;
   }
   let loopKind = "", loopHold = 0;
-  const loopUrl = (h) => `film/loop/${kind()}/L${h}.mp4?v=1`;
+  const loopUrl = (h) => `film/loop/${kind()}/L${h}.mp4?v=2`;
   function loopSrc(all) {
     const kd = kind();
     for (let h = 1; h <= 6; h++) {
@@ -291,7 +291,9 @@
         const k = "k4f0|" + camKey;
         if (stillDrawn !== k) { paint(sx, frames[kd][4][0], `film/k4/${kd}/x`, sv.width, sv.height, st.cam); stillDrawn = k; }
       }
-      const show = stillDrawn !== "";
+      // show the still only when it holds THIS hold's picture through THIS camera; a stale still (the previous hold's,
+      // while this one is still loading) sat offset over the clip frame and read as a ghosted double bottle
+      const show = stillDrawn === key || stillDrawn === "k4f0|" + camKey;
       sv.classList.toggle("on", show);
     } else {
       sv.classList.remove("on");
@@ -301,8 +303,8 @@
     if (st.hold) {
       const v = loops[st.hold];
       if (ready(v) && !v.paused && v.currentTime > 0.05) {
-        // plus a slow breathing push (0 → 2.5% → 0 over 10 s, starting at 0 so the fade from the still never jumps)
-        const bz = 1 + 0.025 * (1 - Math.cos(((performance.now() - holdT0) / 10000) * 2 * Math.PI)) / 2;
+        // plus a breathing push (0 → 4% → 0 over 8 s, starting at 0 so the fade from the still never jumps)
+        const bz = 1 + 0.04 * (1 - Math.cos(((performance.now() - holdT0) / 8000) * 2 * Math.PI)) / 2;
         const cam = portrait ? [st.cam[0], st.cam[1] / bz] : [st.cam[0] * bz, st.cam[1]];
         paint(lx, v, loopUrl(st.hold), lv.width, lv.height, cam); lv.classList.add("on");
       }
