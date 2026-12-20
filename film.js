@@ -10,7 +10,7 @@
   const stexts = $("stexts"), scrim = $("scrim"), loader = $("loader"), ldN = $("ldN"), ldBar = $("ldBar");
   const cx = cv.getContext("2d", { alpha: false }), sx = sv.getContext("2d", { alpha: false });
   const N = 121, LAST = N - 1;
-  const HOLD = 40, DIM = 25, RISE = 25;
+  const HOLD = 22, DIM = 25, RISE = 25;   // short holds: most of the scroll is moving footage
   const AY = 0.42, BY = 510;                       // portrait: the bottle's centre (y=510) sits at 42% of the screen
   // portrait camera per hold: [centre x, half width] in 1920 units
   const CAM = { 1: [958, 340], 2: [800, 345], 3: [1110, 345], 4: [795, 345], 5: [960, 340], 6: [972, 520] };
@@ -27,6 +27,41 @@
   let running = false, inited = false, last = {}, drawn = { k: 0, i: -1, kind: "" }, stillShown = 0, stillDrawn = "";
   const frames = {};   // kind -> k -> Image[]
   const stills = {};   // url -> Image
+  // ---------- living loops: the scene keeps moving at every hold, also while the visitor rests ----------
+  // L1 is a AI video loop of the p1 still (it starts and ends on p1); L2-L6 are eased ping-pongs of the clip frames that touch the hold.
+  // Each plays muted in a hidden <video> and is drawn through the hold's own camera onto #loopcv, which fades in over the 4K still.
+  const lv = document.createElement("canvas"); lv.id = "loopcv"; lv.setAttribute("aria-hidden", "true"); sv.after(lv);
+  const lx = lv.getContext("2d", { alpha: false });
+  const vbox = document.createElement("div"); vbox.setAttribute("aria-hidden", "true");
+  vbox.style.cssText = "position:absolute;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none;left:0;top:0";
+  stage.appendChild(vbox);
+  const loops = {};
+  for (let h = 1; h <= 6; h++) {
+    const v = document.createElement("video");
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = "none"; v.tabIndex = -1;
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+    vbox.appendChild(v); loops[h] = v;
+  }
+  let loopKind = "", loopHold = 0;
+  const loopUrl = (h) => `film/loop/${kind()}/L${h}.mp4?v=1`;
+  function loopSrc(all) {
+    const kd = kind();
+    for (let h = 1; h <= 6; h++) {
+      const v = loops[h];
+      if (loopKind !== kd) { v.removeAttribute("src"); v._edges = null; }
+      if ((h === 1 || all) && !v.getAttribute("src")) { v.preload = "auto"; v.src = loopUrl(h); v.load(); }
+    }
+    loopKind = kd;
+  }
+  function setLoop(h) {
+    loopHold = h;
+    for (let j = 1; j <= 6; j++) {
+      const v = loops[j];
+      if (j === h && running) { if (!v.getAttribute("src")) { v.preload = "auto"; v.src = loopUrl(j); } const pr = v.play(); if (pr) pr.catch(() => {}); }
+      else { clearTimeout(v.pt); v.pt = setTimeout(() => { if (loopHold !== j) v.pause(); }, 600); }
+    }
+    if (!h) lv.classList.remove("on");
+  }
   const smooth = (t) => t * t * (3 - 2 * t);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -89,7 +124,8 @@
     im.src = url; stills[url] = im;
     return im.p;
   }
-  const ready = (im) => im && im.complete && im.naturalWidth > 0;
+  const ready = (im) => im && (im.tagName === "VIDEO" ? im.readyState >= 2 && im.videoWidth > 0 : im.complete && im.naturalWidth > 0);
+  const nw = (im) => im.naturalWidth || im.videoWidth, nh = (im) => im.naturalHeight || im.videoHeight;
 
   async function preload() {
     const kd = kind();
@@ -103,6 +139,8 @@
   // ---------- geometry ----------
   // image space: x0 = the image's left edge in 1920 units, u = image pixels per 1920 unit
   function space(url) {
+    if (url.includes("/loop/m/")) return { x0: 340, u: 960 / 1240 };
+    if (url.includes("/loop/d/")) return { x0: 0, u: 1 };
     if (url.includes("/m/")) return { x0: 340, u: 1 };
     if (url.includes("-m.webp")) return { x0: 340, u: 2 };
     if (url.includes("-3840")) return { x0: 0, u: 2 };
@@ -122,7 +160,7 @@
   function paint(ctx, im, url, w, h, cam) {
     if (!ready(im)) return false;
     const v = view(w, h, cam), sp = space(url);
-    const dx = sp.x0 * v.s + v.ox, dw = (im.naturalWidth / sp.u) * v.s, dh = (im.naturalHeight / sp.u) * v.s, dy = v.oy;
+    const dx = sp.x0 * v.s + v.ox, dw = (nw(im) / sp.u) * v.s, dh = (nh(im) / sp.u) * v.s, dy = v.oy;
     const gapT = dy > 0.5, gapB = dy + dh < h - 0.5, gapL = dx > 0.5, gapR = dx + dw < w - 0.5;
     if (gapT || gapB || gapL || gapR) {
       // letterbox: the frame's own edge colours, averaged into soft 32-step strips (no streaks), feathered into the photo
@@ -133,7 +171,7 @@
       if (gapB) { ctx.drawImage(e.b, dx, y2 - 2, dw, h - y2 + 2); if (gapL) ctx.drawImage(e.b, 0, 0, 1, 1, 0, y2 - 2, dx + 2, h - y2 + 2); if (gapR) ctx.drawImage(e.b, 31, 0, 1, 1, x2 - 2, y2 - 2, w - x2 + 2, h - y2 + 2); }
       if (gapL) ctx.drawImage(e.l, 0, dy, dx + 2, dh);
       if (gapR) ctx.drawImage(e.r, x2 - 2, dy, w - x2 + 2, dh);
-      ctx.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, dx, dy, dw, dh);
+      ctx.drawImage(im, 0, 0, nw(im), nh(im), dx, dy, dw, dh);
       const steps = 32, FV = Math.min(110, dh * 0.14), FH = Math.min(140, dw * 0.12);
       for (let k = 0; k < steps; k++) {
         ctx.globalAlpha = Math.pow(1 - (k + 0.5) / steps, 1.6);
@@ -149,14 +187,14 @@
       if (gapB) { const g = ctx.createLinearGradient(0, y2, 0, h); g.addColorStop(0, "rgba(8,5,7,0)"); g.addColorStop(1, "rgba(8,5,7,.6)"); ctx.fillStyle = g; ctx.fillRect(0, y2, w, h - y2); }
       return true;
     }
-    ctx.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, dx, dy, dw, dh);
+    ctx.drawImage(im, 0, 0, nw(im), nh(im), dx, dy, dw, dh);
     return true;
   }
 
   // per image: soft edge strips. t/b = top/bottom edge, 32 samples across; l/r = left/right edge, 32 samples down
   function edges(im) {
     if (im._edges) return im._edges;
-    const iw = im.naturalWidth, ih = im.naturalHeight, bw = Math.max(2, Math.round(ih * 0.012));
+    const iw = nw(im), ih = nh(im), bw = Math.max(2, Math.round(ih * 0.012));
     const mk = (cw, chh, sx, sy, sw, sh) => {
       const c = document.createElement("canvas"); c.width = cw; c.height = chh;
       const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
@@ -173,6 +211,7 @@
     sdpr = Math.min(window.devicePixelRatio || 1, 3);
     cv.width = Math.round(W * dpr); cv.height = Math.round(Ht * dpr);
     sv.width = Math.round(W * sdpr); sv.height = Math.round(Ht * sdpr);
+    lv.width = Math.round(W * dpr); lv.height = Math.round(Ht * dpr);
     drawn = { k: 0, i: -1, kind: "" }; stillDrawn = ""; last = {}; dirty = true;
     placeLabels();
   }
@@ -217,11 +256,16 @@
     return -1;
   }
 
-  let dirty = true, lastP = -1;
-  function frame() {
+  let dirty = true, lastP = -1, sp = -1, tPrev = 0;
+  function frame(now) {
     if (!running) return;
-    const p = progress();
-    if (p !== lastP || dirty) { lastP = p; update(stateAt(p)); dirty = false; }
+    // time-based glide toward the scroll target: a wheel notch becomes a short ease at any frame rate; a jump lands at once
+    const target = progress(), dt = Math.min(0.1, tPrev ? (now - tPrev) / 1000 : 1 / 60); tPrev = now;
+    if (sp < 0 || Math.abs(target - sp) > total * 0.2) sp = target;
+    sp += (target - sp) * (1 - Math.exp(-dt / 0.12));
+    if (Math.abs(target - sp) < 0.02) sp = target;
+    const p = sp;
+    if (p !== lastP || dirty || loopHold) { lastP = p; update(stateAt(p)); dirty = false; }
     requestAnimationFrame(frame);
   }
 
@@ -250,6 +294,12 @@
       sv.classList.toggle("on", show);
     } else {
       sv.classList.remove("on");
+    }
+    // the living loop of this hold, drawn every frame through the same camera
+    if (st.hold !== loopHold) setLoop(st.hold);
+    if (st.hold) {
+      const v = loops[st.hold];
+      if (ready(v) && !v.paused && v.currentTime > 0.05) { paint(lx, v, loopUrl(st.hold), lv.width, lv.height, st.cam); lv.classList.add("on"); }
     }
     veil.style.opacity = st.veil.toFixed(3);
     mark.style.opacity = (st.mark * 0.6).toFixed(3);   // soft-light layer: reads, never competes
@@ -316,7 +366,7 @@
   }
 
   let rz = 0;
-  function onResize() { clearTimeout(rz); rz = setTimeout(() => { const was = portrait; resize(); if (was !== portrait) preload(); }, 120); }
+  function onResize() { clearTimeout(rz); rz = setTimeout(() => { const was = portrait; resize(); if (was !== portrait) { loopHold = -1; loopSrc(document.readyState === "complete"); preload(); } }, 120); }
 
   function start() {
     if (H.dataset.motion === "off") return;
@@ -324,12 +374,14 @@
       inited = true;
       buildDots(); resize();
       // frames start after the page's load event, so they never hold back first paint, the poster or onload
-      if (document.readyState === "complete") preload(); else window.addEventListener("load", () => preload(), { once: true });
+      loopSrc(false);   // the hero loop starts at once: the page is already moving when it opens
+      const later = () => { preload(); setTimeout(() => loopSrc(true), 300); };
+      if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
       window.addEventListener("resize", onResize);
     }
-    if (!running) { running = true; dirty = true; requestAnimationFrame(frame); }
+    if (!running) { running = true; dirty = true; sp = -1; tPrev = 0; loopHold = -1; requestAnimationFrame(frame); }
   }
-  function stop() { running = false; }
+  function stop() { running = false; loopHold = 0; for (let h = 1; h <= 6; h++) loops[h].pause(); lv.classList.remove("on"); }
 
-  window.SolenneFilm = { start, stop, goHold, get segs() { return segs; }, get total() { return total; }, stateAt };
+  window.SolenneFilm = { start, stop, goHold, loop: (h) => { const v = loops[h]; return { on: lv.classList.contains("on") && loopHold === h, t: v.currentTime, paused: v.paused, rs: v.readyState }; }, get segs() { return segs; }, get total() { return total; }, stateAt };
 })();

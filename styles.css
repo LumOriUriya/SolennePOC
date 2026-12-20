@@ -95,6 +95,8 @@ html[dir="rtl"] .lang-sel { background-position: left 10px center; padding: 0 14
 .poster.gone { visibility: hidden; }
 #still { opacity: 0; transition: opacity .2s ease-out; }
 #still.on { opacity: 1; }
+#loopcv { opacity: 0; transition: opacity .45s ease-out; }
+#loopcv.on { opacity: 1; }
 .veil { position: absolute; inset: 0; background: #050304; opacity: 0; pointer-events: none; }
 .mark { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); font-family: "Bodoni Moda", serif; font-size: 22vw; line-height: 1; letter-spacing: -.01em; color: #F2E6D8; white-space: nowrap; mix-blend-mode: soft-light; pointer-events: none; }
 
