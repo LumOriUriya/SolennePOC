@@ -43,7 +43,7 @@
     vbox.appendChild(v); loops[h] = v;
   }
   let loopKind = "", loopHold = 0;
-  const loopUrl = (h) => `film/loop/${kind()}/L${h}.mp4?v=2`;
+  const loopUrl = (h) => `film/loop/${kind()}/L${h}.mp4?v=3`;
   function loopSrc(all) {
     const kd = kind();
     for (let h = 1; h <= 6; h++) {
