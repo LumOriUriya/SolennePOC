@@ -82,22 +82,28 @@ html[dir="rtl"] .lang-sel { background-position: left 10px center; padding: 0 14
 }
 
 /* ---------- the film ---------- */
-.film { position: relative; height: 620vh; background: #0B0709; }
-@media (orientation: portrait) { .film { height: 540vh; } }
-.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.stage { position: absolute; inset: 0; background: #0B0709; overflow: hidden; }
-.stage canvas, .poster, .poster img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.poster img { object-fit: cover; }
+.film { position: relative; background: #0B0709; }
+/* six scenes, one screen each, each a plain looping video; nothing follows the scroll */
+.scene { position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; background: #0B0709; }
+/* the video box keeps the clip's own aspect; desktop: cover; hold 6 pulls back (78%) and sits away from the text side */
+.vid { position: absolute; display: block; object-fit: fill; pointer-events: none;
+  --c: max(calc(100vw / 1920), calc(100svh / 1080)); width: calc(1920 * var(--c)); height: calc(1080 * var(--c));
+  left: calc(50vw - 960 * var(--c)); top: calc(50svh - 540 * var(--c)); }
+.scene[data-h="6"] .vid { --z: calc(var(--c) * .78); width: calc(1920 * var(--z)); height: calc(1080 * var(--z)); left: calc(50vw - 960 * var(--z) + 12vw); top: calc(100svh - 1080 * var(--z));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 12%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 12%); mask-composite: intersect; }
+html[dir="rtl"] .scene[data-h="6"] .vid { left: calc(50vw - 960 * var(--z) - 12vw); }
+/* phone: the native crop (1240 x 1080 units from x = 340) through each hold's camera: [centre x, half width], the bottle centre at 42% */
 @media (orientation: portrait) {
-  /* same framing as the canvas camera at hold 1 (centre 958, half width 340, bottle centre at 42%) */
-  .poster img { object-fit: fill; width: 182.35vw; height: auto; aspect-ratio: 2480 / 2160; inset: auto; left: -40.88vw; top: calc(42svh - 75vw); }
+  .vid { --s: min(calc(100vw / (2 * var(--hw, 340))), calc(100svh * .58 / 690)); width: calc(1240 * var(--s)); height: calc(1080 * var(--s));
+    left: calc(50vw - (var(--cx, 958) - 340) * var(--s)); top: calc(42svh - 510 * var(--s));
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 90%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 90%, transparent); }
+  .scene[data-h="6"] .vid { --z: 1; width: calc(1240 * var(--s)); height: calc(1080 * var(--s)); left: calc(50vw - (var(--cx, 958) - 340) * var(--s)); top: calc(42svh - 510 * var(--s));
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 90%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 90%, transparent); -webkit-mask-composite: source-over; mask-composite: add; }
+  html[dir="rtl"] .scene[data-h="6"] .vid { left: calc(50vw - (var(--cx, 958) - 340) * var(--s)); }
+  .scene[data-h="1"] .vid { --cx: 958; --hw: 340; } .scene[data-h="2"] .vid { --cx: 800; --hw: 345; } .scene[data-h="3"] .vid { --cx: 1110; --hw: 345; }
+  .scene[data-h="4"] .vid { --cx: 795; --hw: 345; } .scene[data-h="5"] .vid { --cx: 960; --hw: 340; } .scene[data-h="6"] .vid { --cx: 972; --hw: 520; }
 }
-.poster.gone { visibility: hidden; }
-#still { opacity: 0; transition: opacity .2s ease-out; }
-#still.on { opacity: 1; }
-#loopcv { opacity: 0; transition: opacity .45s ease-out; }
-#loopcv.on { opacity: 1; }
-.veil { position: absolute; inset: 0; background: #050304; opacity: 0; pointer-events: none; }
+#dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .mark { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); font-family: "Bodoni Moda", serif; font-size: 22vw; line-height: 1; letter-spacing: -.01em; color: #F2E6D8; white-space: nowrap; mix-blend-mode: soft-light; pointer-events: none; }
 
 /* local scrim on the text side only */
@@ -159,13 +165,14 @@ html[lang="he"] .nl-t b, html[lang="ar"] .nl-t b { font-style: normal; }
 .nlabel.V .nl-t b { font-size: 21px; }
 
 /* stage dots */
-.dots { position: absolute; inset-inline-end: 18px; top: 50%; transform: translateY(-50%); z-index: 3; }
+.dots-rail { position: sticky; top: 0; height: 0; z-index: 3; }
+.dots { position: absolute; inset-inline-end: 18px; top: 50vh; top: 50svh; transform: translateY(-50%); z-index: 3; }
 .dots ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; position: relative; }
 .dots ol::before { content: ""; position: absolute; top: 14px; bottom: 14px; left: 50%; width: 1px; background: rgba(242, 230, 216, .32); }
 .dots button { position: relative; display: block; width: 28px; height: 32px; border: 0; background: transparent; cursor: pointer; padding: 0; }
 .dots button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #0B0709; border: 1px solid rgba(242, 230, 216, .8); transition: background-color .2s var(--ease), transform .2s var(--ease); }
 .dots button[aria-current]::after { background: var(--gold); border-color: var(--gold); transform: scale(1.35); }
-@media (orientation: portrait) { .dots { top: auto; bottom: max(22px, 3svh); transform: none; inset-inline-end: 8px; } .dots button { height: 26px; } }
+@media (orientation: portrait) { .dots { top: calc(100svh - max(22px, 3svh)); transform: translateY(-100%); inset-inline-end: 8px; } .dots button { height: 26px; } }
 
 /* loader */
 .loader { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; transition: opacity .5s var(--ease); }
@@ -179,7 +186,7 @@ html[lang="he"] .nl-t b, html[lang="ar"] .nl-t b { font-style: normal; }
 .seq { list-style: none; margin: 0; padding: 0; }
 html[data-motion="on"] .seq { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html[data-motion="off"] .film { height: auto; }
-html[data-motion="off"] .pin { display: none; }
+html[data-motion="off"] .scene, html[data-motion="off"] .dots-rail { display: none; }
 html[data-motion="off"] .seq { padding: 68px 0 0; }
 html[data-motion="off"] .seq li { position: relative; }
 html[data-motion="off"] .seq img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }

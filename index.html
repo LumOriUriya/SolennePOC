@@ -26,11 +26,11 @@
       F.forEach(function (f) { var k = document.createElement("link"); k.rel = "preload"; k.as = "font"; k.type = "font/woff2"; k.crossOrigin = "anonymous"; k.href = "fonts/" + f + ".woff2"; document.head.appendChild(k); });
     })();
   </script>
-  <link rel="preload" as="image" href="img/p1-1920.webp" imagesrcset="img/p1-1920.webp 1920w, img/p1-3840.webp 3840w" imagesizes="100vw" media="(orientation: landscape)" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/p1-1920.webp" media="(orientation: landscape)" fetchpriority="high" />
   <link rel="preload" as="image" href="img/p1-m.webp" media="(orientation: portrait)" fetchpriority="high" />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="fonts/fonts.css?v=20261220b" />
-  <link rel="stylesheet" href="styles.css?v=20261220L" />
+  <link rel="stylesheet" href="styles.css?v=20261222a" />
   <link rel="stylesheet" href="wall.css?v=1" />
 </head>
 <body data-page="home">
@@ -67,36 +67,52 @@
     <!-- THE FILM -->
     <section class="film" id="top" aria-labelledby="filmH">
       <h1 class="sr" id="filmH" data-t="h1">Solenne Nº1, note by note</h1>
-      <div class="pin">
-      <div class="stage" id="stage" aria-hidden="true">
-        <picture class="poster" id="poster">
-          <source media="(orientation: portrait)" srcset="img/p1-m.webp" />
-          <img src="img/p1-1920.webp" srcset="img/p1-1920.webp 1920w, img/p1-3840.webp 3840w" sizes="100vw" alt="" fetchpriority="high" decoding="async" />
-        </picture>
-        <canvas id="cv"></canvas>
-        <canvas id="still"></canvas>
-        <div class="veil" id="veil"></div>
+      <!-- the stage dots ride along the six scenes (a zero-height sticky rail) -->
+      <div class="dots-rail">
+        <nav class="dots" id="dots" data-ta="aria-label:stagesLabel" aria-label="Film stages"><ol></ol></nav>
+      </div>
+      <div class="stage scene" id="h1" data-h="1" data-side="S" aria-hidden="true">
+        <video class="vid" muted loop playsinline autoplay preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="video/h1-m.mp4" type="video/mp4" media="(orientation: portrait)" /><source src="video/h1-d.mp4" type="video/mp4" /></video>
         <div class="mark" id="mark" lang="en" dir="ltr">SOLENNE</div>
-        <div class="scrim" id="scrim"></div>
-        <div class="labels" id="labels">
-          <div class="nlabel" data-h="2"><span class="nl-t"><small data-t="nk2">Top note</small><b data-t="nv2">Bergamot</b></span><i class="nl-line"></i></div>
-          <div class="nlabel" data-h="3"><span class="nl-t"><small data-t="nk3">Heart</small><b data-t="nv3">Rose</b></span><i class="nl-line"></i></div>
-          <div class="nlabel" data-h="4"><span class="nl-t"><small data-t="nk4">Base</small><b data-t="nv4">Vanilla, sandalwood</b></span><i class="nl-line"></i></div>
-        </div>
-        <div class="stexts" id="stexts">
-          <div class="stext" data-h="1"><p class="sh" data-th="s1"></p><p class="sc" data-t="c1"></p></div>
-          <div class="stext" data-h="2"><p class="sh" data-th="s2"></p><p class="sc" data-t="c2"></p></div>
-          <div class="stext" data-h="3"><p class="sh" data-th="s3"></p><p class="sc" data-t="c3"></p></div>
-          <div class="stext" data-h="4"><p class="sh" data-th="s4"></p><p class="sc" data-t="c4"></p></div>
-          <div class="stext" data-h="5"><p class="sh" data-th="s5"></p><p class="sc" data-t="c5"></p></div>
-          <div class="stext" data-h="6"><p class="sh" data-th="s6"></p><p class="sc" data-t="c6"></p></div>
-        </div>
+        <div class="scrim on"></div>
+        <div class="stexts"><div class="stext on" data-h="1"><p class="sh" data-th="s1"></p><p class="sc" data-t="c1"></p></div></div>
         <div class="loader" id="loader"><span class="ld-n" id="ldN" lang="en" dir="ltr">0</span><span class="ld-bar"><i id="ldBar"></i></span></div>
       </div>
-      <nav class="dots" id="dots" data-ta="aria-label:stagesLabel" aria-label="Film stages">
-        <ol></ol>
-      </nav>
+      <div class="stage scene" id="h2" data-h="2" data-side="R" aria-hidden="true">
+        <video class="vid" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="video/h2-m.mp4" type="video/mp4" media="(orientation: portrait)" /><source src="video/h2-d.mp4" type="video/mp4" /></video>
+        <div class="scrim on"></div>
+        <div class="nlabel on" data-h="2"><span class="nl-t"><small data-t="nk2">Top note</small><b data-t="nv2">Bergamot</b></span><i class="nl-line"></i></div>
+        <div class="stexts"><div class="stext on" data-h="2"><p class="sh" data-th="s2"></p><p class="sc" data-t="c2"></p></div></div>
       </div>
+      <div class="stage scene" id="h3" data-h="3" data-side="L" aria-hidden="true">
+        <video class="vid" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="video/h3-m.mp4" type="video/mp4" media="(orientation: portrait)" /><source src="video/h3-d.mp4" type="video/mp4" /></video>
+        <div class="scrim on"></div>
+        <div class="nlabel on" data-h="3"><span class="nl-t"><small data-t="nk3">Heart</small><b data-t="nv3">Rose</b></span><i class="nl-line"></i></div>
+        <div class="stexts"><div class="stext on" data-h="3"><p class="sh" data-th="s3"></p><p class="sc" data-t="c3"></p></div></div>
+      </div>
+      <div class="stage scene" id="h4" data-h="4" data-side="R" aria-hidden="true">
+        <video class="vid" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="video/h4-m.mp4" type="video/mp4" media="(orientation: portrait)" /><source src="video/h4-d.mp4" type="video/mp4" /></video>
+        <div class="scrim on"></div>
+        <div class="nlabel on" data-h="4"><span class="nl-t"><small data-t="nk4">Base</small><b data-t="nv4">Vanilla, sandalwood</b></span><i class="nl-line"></i></div>
+        <div class="stexts"><div class="stext on" data-h="4"><p class="sh" data-th="s4"></p><p class="sc" data-t="c4"></p></div></div>
+      </div>
+      <div class="stage scene" id="h5" data-h="5" data-side="S" aria-hidden="true">
+        <video class="vid" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="video/h5-m.mp4" type="video/mp4" media="(orientation: portrait)" /><source src="video/h5-d.mp4" type="video/mp4" /></video>
+        <div class="scrim on"></div>
+        <div class="stexts"><div class="stext on" data-h="5"><p class="sh" data-th="s5"></p><p class="sc" data-t="c5"></p></div></div>
+      </div>
+      <div class="stage scene" id="h6" data-h="6" data-side="S" aria-hidden="true">
+        <video class="vid" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="video/h6-m.mp4" type="video/mp4" media="(orientation: portrait)" /><source src="video/h6-d.mp4" type="video/mp4" /></video>
+        <div class="scrim on"></div>
+        <div class="stexts"><div class="stext on" data-h="6"><p class="sh" data-th="s6"></p><p class="sc" data-t="c6"></p></div></div>
+      </div>
+      <script>
+        // posters follow the phone/desktop split of the video files; with motion off nothing autoplays or preloads
+        (function () { var m = matchMedia("(orientation: portrait)").matches, off = document.documentElement.dataset.motion === "off";
+          document.querySelectorAll(".film video.vid").forEach(function (v) { var h = v.closest(".scene").dataset.h;
+            if (off) { v.removeAttribute("autoplay"); v.preload = "none"; }
+            v.poster = m ? "img/p" + h + "-m.webp" : "img/p" + h + "-1920.webp"; }); })();
+      </script>
       <!-- the same six stages as text: read by screen readers, and shown as a still sequence when motion is off -->
       <ol class="seq" id="seq">
         <li data-h="1"><img data-src="1" alt="" width="1920" height="1080" /><div><p class="sh" data-th="s1"></p><p class="sc" data-t="c1"></p></div></li>
@@ -253,9 +269,9 @@
 
   <script src="data.js?v=20261220b"></script>
   <script src="i18n.js?v=20261220b"></script>
-  <script src="film.js?v=20261220S"></script>
-  <script src="dust.js?v=2"></script>
+  <script src="video.js?v=20261222a"></script>
+  <script src="dust.js?v=3"></script>
   <script src="wall.js?v=1"></script>
-  <script src="app.js?v=20261220b"></script>
+  <script src="app.js?v=20261222a"></script>
 </body>
 </html>

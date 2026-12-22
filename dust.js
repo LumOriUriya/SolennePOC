@@ -1,9 +1,9 @@
 // SOLENNE gold dust: a 2D particle layer over the hero loop. The particles rest on the bottle's own edges and glints
 // (points sampled from the 4K hero still), dissolve off it into a drifting cloud, and re-form on the glass. 9 s cycle.
-// Drawn only while hold 1 is on screen and motion is on; never with reduced motion.
+// Drawn only while the hero scene is on screen and motion is on; never with reduced motion.
 (function () {
   const H = document.documentElement;
-  const lv = document.getElementById("loopcv"), stage = document.getElementById("stage"), film = document.querySelector(".film");
+  const stage = document.getElementById("h1"), lv = stage && stage.querySelector("video");
   if (!lv || !stage || !window.SolenneFilm) return;
   const cv = document.createElement("canvas"); cv.id = "dust"; cv.setAttribute("aria-hidden", "true");
   lv.after(cv);
@@ -11,7 +11,7 @@
 
   // bottle edge points of p1-3840 (x, y in 3840 px); see tools/dust_points.py
   let PTS = null;
-  fetch("film/dust.json").then((r) => r.json()).then((a) => { PTS = a; build(); }).catch(() => {});
+  fetch("video/dust.json").then((r) => r.json()).then((a) => { PTS = a; build(); }).catch(() => {});
 
   const CYCLE = 9;
   let parts = [], portrait = null, W = 0, Hh = 0, dpr = 1, vis = false, raf = 0, t0 = performance.now();
@@ -64,7 +64,7 @@
   function draw(now) {
     raf = 0;
     const hero = window.SolenneFilm.hero;
-    const painted = lv.classList.contains("on") || document.getElementById("still").classList.contains("on") || document.getElementById("poster").classList.contains("gone");
+    const painted = true; // the hero video always shows a picture (its poster, then the loop)
     const on = vis && painted && hero && hero.v && hero.amt > 0.01 && H.dataset.motion === "on" && !document.hidden && parts.length;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
     if (!on) { cv.style.opacity = "0"; if (vis) raf = requestAnimationFrame(draw); return; }
@@ -104,6 +104,6 @@
   new IntersectionObserver((es) => {
     vis = es[0].isIntersecting;
     if (vis && !raf) raf = requestAnimationFrame(draw);
-  }).observe(film);
+  }).observe(stage);
   window.SolenneDust = { get count() { return parts.length; }, get opacity() { return +cv.style.opacity || 0; } };
 })();
