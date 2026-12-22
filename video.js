@@ -8,7 +8,13 @@
   const scenes = [...film.querySelectorAll(".scene")];
   const vids = scenes.map((s) => s.querySelector("video.vid")), heroV = vids[0];
   const motionOn = () => H.dataset.motion !== "off";
-  const play = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  // play only once the browser has enough data, so a video that is still loading never shows as a stall
+  const play = (v) => {
+    if (v.readyState >= 3) { const p = v.play(); if (p && p.catch) p.catch(() => {}); return; }
+    if (v._wantPlay) return;
+    v._wantPlay = true;
+    v.addEventListener("canplay", () => { v._wantPlay = false; if (motionOn() && seen.has(v)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }, { once: true });
+  };
   const portraitQ = matchMedia("(orientation: portrait)");
 
   // note spheres at holds 2-4, measured on the 4K stills (1920 units)
