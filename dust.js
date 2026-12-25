@@ -9,7 +9,7 @@
   lv.after(cv);
   const g = cv.getContext("2d");
 
-  // bottle edge points of p1-3840 (x, y in 3840 px); see tools/dust_points.py
+  // bottle edge points of p1-3840 (x, y in 3840 px)
   let PTS = null;
   fetch("video/dust.json").then((r) => r.json()).then((a) => { PTS = a; build(); }).catch(() => {});
 

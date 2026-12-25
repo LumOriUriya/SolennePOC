@@ -1,4 +1,4 @@
-// SOLENNE film: six scenes, one screen each, each a plain looping video of its hold (L1-L6, AI video loops of the 4K stills).
+// SOLENNE film: six scenes, one screen each, each a plain looping video of its hold (L1-L6, looping video of the 4K stills).
 // Nothing follows the scroll. The hero autoplays; the others start loading one screen ahead and play only while on screen.
 // Coordinates for the note labels and the gold dust are in "1920 units" (the 1920x1080 clip frame).
 (function () {
